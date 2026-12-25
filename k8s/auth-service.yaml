@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: auth-service
-          image: taskpulse/auth-service:1.0.0
+          image: kamalhassan1/taskpulse-auth-service:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5001

@@ -6,7 +6,7 @@ pipeline {
     }
 
     parameters {
-        string(name: 'DOCKERHUB_USER', defaultValue: 'DOCKERHUB_USER_PLACEHOLDER', description: 'DockerHub username or organization')
+        string(name: 'DOCKERHUB_USER', defaultValue: 'kamalhassan1', description: 'DockerHub username or organization')
         string(name: 'APP_VERSION', defaultValue: '1.0.0', description: 'Semantic application version tag')
         booleanParam(name: 'PUSH_TO_DOCKERHUB', defaultValue: true, description: 'Push built Docker images to DockerHub')
         booleanParam(name: 'RUN_LOAD_TEST', defaultValue: true, description: 'Run short Locust workload evaluation after monitoring deploy')

@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: analytics-service
-          image: taskpulse/analytics-service:1.0.0
+          image: kamalhassan1/taskpulse-analytics-service:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5003

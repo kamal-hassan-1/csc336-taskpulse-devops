@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: task-service
-          image: taskpulse/task-service:1.0.0
+          image: kamalhassan1/taskpulse-task-service:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5002

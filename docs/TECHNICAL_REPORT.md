@@ -5,10 +5,10 @@
 **Instructor:** Dr. Muhammad Imran | **Marks:** 50 | **CLO:** [CLO5]  
 **Project Title:** Design and Implementation of an Automated, Scalable, and Resilient Microservices-Based Application Deployment and Monitoring System  
 **Application:** TaskPulse  
-**Student Name / Registration No.:** `[Your Name]` / `[Your Registration No.]`  
+**Student Name / Registration No.:** Kamal Hassan / FA23-BSE-047  
 **Submission Date:** 21-12-26  
 **GitHub Repository:** `https://github.com/kamal-hassan-1/csc336-taskpulse-devops`  
-**DockerHub Images:** `<DOCKERHUB_USER>/taskpulse-{auth-service,task-service,analytics-service,frontend}:{1.0.0,latest}` *(pending DockerHub account push)*
+**DockerHub Images:** `kamalhassan1/taskpulse-{auth-service,task-service,analytics-service,frontend}:{1.0.0,v1.0.0,latest}` (plus `2.0.0` / `v2.0.0` for `task-service` and `frontend`)
 
 ---
 
@@ -28,7 +28,7 @@ This report documents the design, implementation, containerization, automated te
 | Prometheus & Grafana Monitoring | **Completed & Verified Live** | Prometheus v2.55.1 (5/5 targets UP) + Grafana 11.3.1 live dashboard with 12,873 scraped requests |
 | Load Testing, Scaling, Fault Recovery & Rolling Update | **Completed & Verified Live** | Locust 1-replica vs 3-replica comparison, container kill/recovery in 6s, v1→v2 swap (28/29 healthy probes) |
 | GitHub Repository | **Published** | `https://github.com/kamal-hassan-1/csc336-taskpulse-devops` |
-| DockerHub Registry Push | **Pending Credentials** | `Jenkinsfile` and tags configured; ready to push upon DockerHub login |
+| DockerHub Registry Push | **Published** | All 4 microservice repos pushed under `docker.io/kamalhassan1` |
 
 ---
 
@@ -234,9 +234,9 @@ Deploying `task-service:2.0.0` alongside `1.0.0` before draining `v1.0.0`:
 ## 10. GitHub Repository & DockerHub Image References
 
 - **GitHub Repository:** `https://github.com/kamal-hassan-1/csc336-taskpulse-devops`
-- **DockerHub Image References (configured in `Jenkinsfile`, pending registry push):**
-  - `<DOCKERHUB_USER>/taskpulse-auth-service:1.0.0` (and `:latest`)
-  - `<DOCKERHUB_USER>/taskpulse-task-service:1.0.0`, `:2.0.0` (and `:latest`)
-  - `<DOCKERHUB_USER>/taskpulse-analytics-service:1.0.0` (and `:latest`)
-  - `<DOCKERHUB_USER>/taskpulse-frontend:1.0.0`, `:2.0.0` (and `:latest`)
-- **Locally Built Images Verified:** `taskpulse/auth-service:1.0.0` (204 MB), `taskpulse/task-service:1.0.0` (208 MB), `taskpulse/analytics-service:1.0.0` (208 MB), `taskpulse/frontend:1.0.0` (73.7 MB), `taskpulse/task-service:2.0.0`, `taskpulse/frontend:2.0.0`.
+- **DockerHub Repositories (published under `kamalhassan1`):**
+  - `https://hub.docker.com/r/kamalhassan1/taskpulse-auth-service` — `kamalhassan1/taskpulse-auth-service:1.0.0`, `:v1.0.0`, `:latest` (204 MB)
+  - `https://hub.docker.com/r/kamalhassan1/taskpulse-task-service` — `kamalhassan1/taskpulse-task-service:1.0.0`, `:v1.0.0`, `:2.0.0`, `:v2.0.0`, `:latest` (208 MB)
+  - `https://hub.docker.com/r/kamalhassan1/taskpulse-analytics-service` — `kamalhassan1/taskpulse-analytics-service:1.0.0`, `:v1.0.0`, `:latest` (208 MB)
+  - `https://hub.docker.com/r/kamalhassan1/taskpulse-frontend` — `kamalhassan1/taskpulse-frontend:1.0.0`, `:v1.0.0`, `:2.0.0`, `:v2.0.0`, `:latest` (73.7 MB)
+- All Kubernetes Deployment manifests (`k8s/*.yaml`) directly reference `kamalhassan1/taskpulse-<service>:1.0.0`.

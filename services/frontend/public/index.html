@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TaskPulse — Distributed microservices task management and workload analytics platform.">
+  <title>TaskPulse — Task Management Platform</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">TP</span>
+        <span class="brand-name">TaskPulse</span>
+        <span id="version-badge" class="badge badge-neutral" title="Active application version">v1.0.0</span>
+      </div>
+      <div id="topbar-user" class="topbar-user" hidden>
+        <span id="user-greeting" class="user-greeting"></span>
+        <button id="btn-logout" type="button" class="btn btn-ghost">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content">
+    <!-- Auth View -->
+    <section id="auth-view" class="auth-layout" aria-labelledby="auth-heading">
+      <div class="auth-intro">
+        <h1 id="auth-heading">Track tasks across resilient microservices.</h1>
+        <p class="lead">
+          Manage project work with persistent PostgreSQL storage, JWT-authenticated service routing,
+          and live workload analytics monitored via Prometheus and Grafana.
+        </p>
+        <dl class="service-legend">
+          <div>
+            <dt>Auth Service</dt>
+            <dd>JWT registration, login &amp; token verification</dd>
+          </div>
+          <div>
+            <dt>Task Service</dt>
+            <dd>CRUD workflows, filtering &amp; SLA priority tracking</dd>
+          </div>
+          <div>
+            <dt>Analytics Service</dt>
+            <dd>Completion metrics, workload index &amp; snapshots</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button id="tab-login" type="button" role="tab" aria-selected="true" aria-controls="panel-login" class="tab-btn active">Sign in</button>
+          <button id="tab-register" type="button" role="tab" aria-selected="false" aria-controls="panel-register" class="tab-btn">Create account</button>
+        </div>
+
+        <div id="auth-error" class="inline-alert inline-alert-error" role="alert" aria-live="assertive" hidden></div>
+
+        <form id="panel-login" class="auth-form" role="tabpanel" aria-labelledby="tab-login" novalidate>
+          <div class="field">
+            <label for="login-email">Email address</label>
+            <input type="email" id="login-email" name="email" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" required>
+            <span class="field-error" id="login-email-err"></span>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="login-password">Password</label>
+              <button type="button" id="toggle-login-pw" class="pw-toggle" aria-pressed="false" aria-controls="login-password">Show</button>
+            </div>
+            <input type="password" id="login-password" name="password" autocomplete="current-password" minlength="6" enterkeyhint="done" required>
+            <span class="field-error" id="login-password-err"></span>
+          </div>
+
+          <button id="btn-login-submit" type="submit" class="btn btn-primary btn-block">Sign in</button>
+        </form>
+
+        <form id="panel-register" class="auth-form" role="tabpanel" aria-labelledby="tab-register" hidden novalidate>
+          <div class="field">
+            <label for="reg-name">Full name</label>
+            <input type="text" id="reg-name" name="name" autocomplete="name" minlength="2" enterkeyhint="next" required>
+            <span class="field-error" id="reg-name-err"></span>
+          </div>
+
+          <div class="field">
+            <label for="reg-email">Email address</label>
+            <input type="email" id="reg-email" name="email" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" required>
+            <span class="field-error" id="reg-email-err"></span>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="reg-password">Password</label>
+              <button type="button" id="toggle-reg-pw" class="pw-toggle" aria-pressed="false" aria-controls="reg-password">Show</button>
+            </div>
+            <input type="password" id="reg-password" name="password" autocomplete="new-password" minlength="6" aria-describedby="reg-pw-hint" enterkeyhint="done" required>
+            <span id="reg-pw-hint" class="hint">At least 6 characters.</span>
+            <span class="field-error" id="reg-password-err"></span>
+          </div>
+
+          <button id="btn-register-submit" type="submit" class="btn btn-primary btn-block">Create account</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Workspace View -->
+    <section id="workspace-view" hidden aria-labelledby="workspace-heading">
+      <div class="workspace-header">
+        <div>
+          <h1 id="workspace-heading">Tasks &amp; Analytics</h1>
+          <p class="subtitle">
+            Live metrics aggregated from <code>task-service</code> and <code>analytics-service</code>.
+            <span id="pod-indicator" class="pod-indicator" hidden></span>
+          </p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-refresh" type="button" class="btn btn-secondary">Refresh</button>
+          <button id="btn-new-task" type="button" class="btn btn-primary">+ New task</button>
+        </div>
+      </div>
+
+      <section class="metrics-strip" aria-label="Workspace summary metrics">
+        <article class="metric-card">
+          <span class="metric-label">Total tasks</span>
+          <strong id="metric-total" class="metric-value">0</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Completion rate</span>
+          <strong id="metric-rate" class="metric-value">0%</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Workload index</span>
+          <strong id="metric-workload" class="metric-value">0.0</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Pressure level</span>
+          <strong id="metric-pressure" class="metric-value">Idle</strong>
+        </article>
+      </section>
+
+      <search>
+        <form id="filter-form" class="toolbar" role="search">
+          <div class="toolbar-field toolbar-search">
+            <label for="filter-query" class="visually-hidden">Search tasks</label>
+            <input type="search" id="filter-query" name="q" placeholder="Search tasks by title or description..." autocorrect="off" spellcheck="false" enterkeyhint="search">
+          </div>
+          <div class="toolbar-field">
+            <label for="filter-status" class="visually-hidden">Filter by status</label>
+            <select id="filter-status" name="status">
+              <option value="">All statuses</option>
+              <option value="todo">To do</option>
+              <option value="in_progress">In progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+          <div class="toolbar-field">
+            <label for="filter-priority" class="visually-hidden">Filter by priority</label>
+            <select id="filter-priority" name="priority">
+              <option value="">All priorities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <button id="btn-apply-filter" type="submit" class="btn btn-secondary">Apply</button>
+          <button id="btn-clear-filter" type="button" class="btn btn-ghost">Reset</button>
+        </form>
+      </search>
+
+      <div tabindex="0" role="region" aria-labelledby="tasks-table-caption" class="table-wrapper">
+        <table id="tasks-table">
+          <caption id="tasks-table-caption" class="visually-hidden">Workspace tasks list</caption>
+          <thead>
+            <tr>
+              <th scope="col">Task</th>
+              <th scope="col">Status</th>
+              <th scope="col">Priority</th>
+              <th scope="col" id="th-sla" hidden>SLA</th>
+              <th scope="col">Due date</th>
+              <th scope="col" class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tasks-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <p class="empty-title">No tasks match your view.</p>
+        <p class="empty-desc">Create your first task or reset active filters to see all items.</p>
+        <button id="btn-empty-create" type="button" class="btn btn-primary">Create task</button>
+      </div>
+
+      <details class="history-panel" id="history-panel">
+        <summary>Recent analytics snapshots (PostgreSQL)</summary>
+        <div class="table-wrapper table-wrapper-compact" tabindex="0" role="region" aria-label="Analytics snapshot history">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Snapshot #</th>
+                <th scope="col">Tasks</th>
+                <th scope="col">Completion</th>
+                <th scope="col">Workload index</th>
+                <th scope="col">Recorded at</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- Create / Edit Task Dialog -->
+  <dialog id="task-dialog" aria-labelledby="task-dialog-title" closedby="any">
+    <form id="task-form" method="dialog" novalidate>
+      <div class="dialog-header">
+        <h1 id="task-dialog-title">New task</h1>
+        <button type="button" id="btn-close-task-dialog" class="btn-icon" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <div id="task-form-error" class="inline-alert inline-alert-error" role="alert" hidden></div>
+      <input type="hidden" id="task-id" name="id">
+
+      <div class="field">
+        <label for="task-title">Title <span aria-hidden="true">*</span></label>
+        <input type="text" id="task-title" name="title" minlength="2" maxlength="200" required autofocus>
+      </div>
+
+      <div class="field">
+        <label for="task-description">Description</label>
+        <textarea id="task-description" name="description" rows="3" maxlength="1000"></textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="task-status">Status</label>
+          <select id="task-status" name="status">
+            <option value="todo">To do</option>
+            <option value="in_progress">In progress</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="task-priority">Priority</label>
+          <select id="task-priority" name="priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="task-due">Due date</label>
+        <input type="date" id="task-due" name="due_date">
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="btn-cancel-task" class="btn btn-secondary">Cancel</button>
+        <button type="submit" id="btn-save-task" class="btn btn-primary">Save task</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirm Delete Dialog -->
+  <dialog id="delete-dialog" aria-labelledby="delete-dialog-title" closedby="any">
+    <form method="dialog" id="delete-form">
+      <div class="dialog-header">
+        <h1 id="delete-dialog-title">Delete task?</h1>
+      </div>
+      <p id="delete-dialog-desc" class="dialog-body">This task will be permanently removed from PostgreSQL.</p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+        <button type="submit" value="delete" id="btn-confirm-delete" class="btn btn-danger">Delete task</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Accessible Notification Region -->
+  <div id="toast-region" class="toast-region" role="region" aria-label="Notifications">
+    <p class="visually-hidden">Status announcements</p>
+    <div id="toast-live" class="visually-hidden" aria-live="polite"></div>
+    <div id="toast-popover" popover="manual" class="toast">
+      <span id="toast-message"></span>
+      <button type="button" id="btn-dismiss-toast" class="btn-icon toast-close" popovertarget="toast-popover" popovertargetaction="hide" aria-label="Dismiss notification">&times;</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

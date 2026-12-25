@@ -1,0 +1,9 @@
+elapsed_s,desired_replicas,current_replicas,cpu_percent
+0,1,1,40
+10,2,2,0
+16,3,3,4
+23,3,3,17
+29,3,3,27
+35,3,3,27
+41,3,3,28
+47,3,3,26

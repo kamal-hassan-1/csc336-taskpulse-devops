@@ -1,0 +1,33 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'auth-service'
+    static_configs:
+      - targets: ['auth-service:5001']
+        labels:
+          app: auth-service
+          namespace: taskpulse
+
+  - job_name: 'task-service'
+    static_configs:
+      - targets: ['task-service:5002']
+        labels:
+          app: task-service
+          namespace: taskpulse
+
+  - job_name: 'analytics-service'
+    dns_sd_configs:
+      - names: ['analytics-service']
+        type: A
+        port: 5003
+    relabel_configs:
+      - target_label: app
+        replacement: analytics-service
+      - target_label: namespace
+        replacement: taskpulse

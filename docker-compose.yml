@@ -1,0 +1,114 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: taskpulse-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-taskpulse}
+      POSTGRES_USER: ${DB_USER:-taskpulse}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-taskpulse_secret}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-taskpulse} -d ${DB_NAME:-taskpulse}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks:
+      - taskpulse-net
+
+  auth-service:
+    build:
+      context: ./services/auth-service
+    image: ${IMAGE_PREFIX:-taskpulse}/auth-service:${APP_VERSION:-1.0.0}
+    container_name: taskpulse-auth
+    environment:
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-taskpulse}
+      DB_USER: ${DB_USER:-taskpulse}
+      DB_PASSWORD: ${DB_PASSWORD:-taskpulse_secret}
+      JWT_SECRET: ${JWT_SECRET:-taskpulse-compose-secret}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "15001:5001"
+    networks:
+      - taskpulse-net
+
+  task-service:
+    build:
+      context: ./services/task-service
+    image: ${IMAGE_PREFIX:-taskpulse}/task-service:${APP_VERSION:-1.0.0}
+    container_name: taskpulse-tasks
+    environment:
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-taskpulse}
+      DB_USER: ${DB_USER:-taskpulse}
+      DB_PASSWORD: ${DB_PASSWORD:-taskpulse_secret}
+      AUTH_SERVICE_URL: http://auth-service:5001
+    depends_on:
+      postgres:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+    ports:
+      - "15002:5002"
+    networks:
+      - taskpulse-net
+
+  analytics-service:
+    build:
+      context: ./services/analytics-service
+    image: ${IMAGE_PREFIX:-taskpulse}/analytics-service:${APP_VERSION:-1.0.0}
+    container_name: taskpulse-analytics
+    environment:
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-taskpulse}
+      DB_USER: ${DB_USER:-taskpulse}
+      DB_PASSWORD: ${DB_PASSWORD:-taskpulse_secret}
+      AUTH_SERVICE_URL: http://auth-service:5001
+      TASK_SERVICE_URL: http://task-service:5002
+    depends_on:
+      postgres:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      task-service:
+        condition: service_started
+    ports:
+      - "15003:5003"
+    networks:
+      - taskpulse-net
+
+  frontend:
+    build:
+      context: ./services/frontend
+    image: ${IMAGE_PREFIX:-taskpulse}/frontend:${APP_VERSION:-1.0.0}
+    container_name: taskpulse-frontend
+    environment:
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      AUTH_SERVICE_URL: http://auth-service:5001
+      TASK_SERVICE_URL: http://task-service:5002
+      ANALYTICS_SERVICE_URL: http://analytics-service:5003
+    depends_on:
+      - auth-service
+      - task-service
+      - analytics-service
+    ports:
+      - "18080:8080"
+    networks:
+      - taskpulse-net
+
+volumes:
+  pgdata:
+
+networks:
+  taskpulse-net:
+    driver: bridge

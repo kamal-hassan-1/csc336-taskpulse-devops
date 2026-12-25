@@ -1,0 +1,14 @@
+.env
+*.pyc
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+*.log
+reports/*.xml
+reports/*.html
+reports/screenshots/*.png
+reports/locust_*.csv
+reports/locust_*.html
+!docs/screenshots/*.png
+!docs/charts/*.png

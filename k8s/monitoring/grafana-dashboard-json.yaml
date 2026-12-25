@@ -1,0 +1,130 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-taskpulse
+  namespace: monitoring
+data:
+  taskpulse-overview.json: |
+    {
+      "uid": "taskpulse-overview",
+      "title": "TaskPulse Microservices & Kubernetes Overview",
+      "tags": ["taskpulse", "kubernetes", "csc336"],
+      "timezone": "browser",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "10s",
+      "time": { "from": "now-15m", "to": "now" },
+      "panels": [
+        {
+          "id": 1,
+          "type": "stat",
+          "title": "Available TaskPulse Pods",
+          "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "sum(kube_deployment_status_replicas_available{namespace=\"taskpulse\"})", "refId": "A" }
+          ],
+          "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 4 }] } } }
+        },
+        {
+          "id": 2,
+          "type": "stat",
+          "title": "Request Throughput (req/s)",
+          "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "sum(rate(http_requests_total[1m]))", "refId": "A" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "reqps", "decimals": 2 } }
+        },
+        {
+          "id": 3,
+          "type": "stat",
+          "title": "Analytics Replicas (HPA)",
+          "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "kube_deployment_status_replicas_available{namespace=\"taskpulse\",deployment=\"analytics-service\"}", "refId": "A" }
+          ],
+          "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "blue", "value": null }, { "color": "orange", "value": 2 }, { "color": "green", "value": 3 }] } } }
+        },
+        {
+          "id": 4,
+          "type": "stat",
+          "title": "Total Container Restarts",
+          "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "sum(kube_pod_container_status_restarts_total{namespace=\"taskpulse\"}) or vector(0)", "refId": "A" }
+          ],
+          "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 1 }, { "color": "red", "value": 3 }] } } }
+        },
+        {
+          "id": 5,
+          "type": "timeseries",
+          "title": "HTTP Throughput by Service (req/s)",
+          "gridPos": { "h": 7, "w": 12, "x": 0, "y": 4 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "sum by (service) (rate(http_requests_total[1m]))", "legendFormat": "{{service}}", "refId": "A" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "reqps" } }
+        },
+        {
+          "id": 6,
+          "type": "timeseries",
+          "title": "p95 Response Latency by Service (ms)",
+          "gridPos": { "h": 7, "w": 12, "x": 12, "y": 4 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "1000 * histogram_quantile(0.95, sum by (service, le) (rate(http_request_duration_seconds_bucket[1m])))", "legendFormat": "{{service}} p95", "refId": "A" },
+            { "expr": "1000 * histogram_quantile(0.50, sum by (service, le) (rate(http_request_duration_seconds_bucket[1m])))", "legendFormat": "{{service}} p50", "refId": "B" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "ms" } }
+        },
+        {
+          "id": 7,
+          "type": "timeseries",
+          "title": "Pod CPU Utilization (millicores)",
+          "gridPos": { "h": 7, "w": 12, "x": 0, "y": 11 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "1000 * sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"taskpulse\",container!=\"\"}[1m]))", "legendFormat": "{{pod}}", "refId": "A" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "short", "displayName": "mCPU" } }
+        },
+        {
+          "id": 8,
+          "type": "timeseries",
+          "title": "Pod Memory Utilization (MiB)",
+          "gridPos": { "h": 7, "w": 12, "x": 12, "y": 11 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"taskpulse\",container!=\"\"}) / (1024 * 1024)", "legendFormat": "{{pod}}", "refId": "A" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "decmbytes" } }
+        },
+        {
+          "id": 9,
+          "type": "timeseries",
+          "title": "Deployment Replicas (Available vs Desired)",
+          "gridPos": { "h": 7, "w": 12, "x": 0, "y": 18 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "kube_deployment_status_replicas_available{namespace=\"taskpulse\"}", "legendFormat": "{{deployment}} available", "refId": "A" },
+            { "expr": "kube_deployment_spec_replicas{namespace=\"taskpulse\"}", "legendFormat": "{{deployment}} desired", "refId": "B" }
+          ]
+        },
+        {
+          "id": 10,
+          "type": "timeseries",
+          "title": "Inter-Service HTTP Call Rate (req/s)",
+          "gridPos": { "h": 7, "w": 12, "x": 12, "y": 18 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "sum by (source, target, status) (rate(taskpulse_interservice_calls_total[1m]))", "legendFormat": "{{source}} -> {{target}} ({{status}})", "refId": "A" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "reqps" } }
+        }
+      ]
+    }
